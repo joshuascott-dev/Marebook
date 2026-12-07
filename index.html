@@ -43,6 +43,41 @@
   --warn:#e8915e; --warn-soft:#2f2019; --danger:#e77272; --ok:#6fc596;
   --shadow:0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -20px rgb(0 0 0 / .6); color-scheme:dark }
 
+/* Frosted glass: translucent surfaces with blur over a soft tinted backdrop. Picked in Account → Appearance. */
+:root[data-theme="glass"]{
+  --bg:#e9eef0; --surface:rgb(255 255 255 / .55); --sunk:rgb(255 255 255 / .35); --ink:#10181b; --muted:#53636a; --line:rgb(255 255 255 / .65);
+  --accent:#1d6a6e; --accent-ink:#ffffff; --soft:rgb(29 106 110 / .12);
+  --brass:#8c6a2c; --brass-soft:rgb(184 146 76 / .16);
+  --warn-soft:rgb(180 83 42 / .14);
+  --shadow:0 1px 0 rgb(255 255 255 / .6) inset, 0 16px 40px -22px rgb(16 22 24 / .35);
+  --glass-blur:blur(18px) saturate(1.5);
+}
+@media (prefers-color-scheme: dark){ :root[data-theme="glass"]{
+  --bg:#0c1215; --surface:rgb(255 255 255 / .07); --sunk:rgb(255 255 255 / .05); --ink:#e8ecee; --muted:#9aa5aa; --line:rgb(255 255 255 / .14);
+  --accent:#5db6b8; --accent-ink:#061012; --soft:rgb(93 182 184 / .16);
+  --brass:#d3ae66; --brass-soft:rgb(211 174 102 / .16);
+  --warn:#e8915e; --warn-soft:rgb(232 145 94 / .16); --danger:#e77272; --ok:#6fc596;
+  --shadow:0 1px 0 rgb(255 255 255 / .08) inset, 0 16px 40px -22px rgb(0 0 0 / .7); color-scheme:dark }}
+:root[data-theme="glass"] body{background:
+  radial-gradient(900px 600px at 8% -10%, rgb(44 140 143 / .28), transparent 60%),
+  radial-gradient(700px 500px at 100% 20%, rgb(46 147 196 / .22), transparent 60%),
+  radial-gradient(800px 600px at 50% 110%, rgb(184 146 76 / .18), transparent 60%),
+  var(--bg);background-attachment:fixed}
+:root[data-theme="glass"] .card,:root[data-theme="glass"] .list,:root[data-theme="glass"] .welcome,:root[data-theme="glass"] .fold,:root[data-theme="glass"] .kpi,:root[data-theme="glass"] .howto,:root[data-theme="glass"] .aud button{
+  background:var(--surface);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-color:var(--line)}
+:root[data-theme="glass"] .sheet{background:rgb(255 255 255 / .72);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--line);border-bottom:0}
+@media (prefers-color-scheme: dark){ :root[data-theme="glass"] .sheet{background:rgb(20 26 29 / .72)} }
+:root[data-theme="glass"] .scrim{background:rgb(10 14 16 / .25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+:root[data-theme="glass"] .top{background:rgb(10 14 16 / .78);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom-color:rgb(255 255 255 / .1)}
+:root[data-theme="glass"] .tabs{background:var(--surface);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-top-color:var(--line)}
+:root[data-theme="glass"] .btn,:root[data-theme="glass"] .field input,:root[data-theme="glass"] .field select,:root[data-theme="glass"] .field textarea,:root[data-theme="glass"] .barn-pick{background:var(--sunk);border-color:var(--line)}
+:root[data-theme="glass"] .btn.primary{background:var(--accent);border-color:transparent}
+:root[data-theme="glass"] .banner{background:rgb(184 146 76 / .14);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root[data-theme="glass"]{--surface:rgb(255 255 255 / .88);--sunk:rgb(255 255 255 / .7)}
+  @media (prefers-color-scheme: dark){ :root[data-theme="glass"]{--surface:rgb(20 26 29 / .9);--sunk:rgb(20 26 29 / .8)} }
+}
+
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -279,6 +314,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;text-wrap:balance
 .crumbs{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .crumbs button{background:none;border:0;padding:0;color:var(--accent);font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
 .pagebar .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.barn-pick{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);max-width:100%}
 .profile{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
 @media (max-width:680px){.profile{grid-template-columns:1fr}}
 .pf-photo{display:grid;gap:8px;align-content:start}
@@ -611,6 +647,12 @@ body.is-public .tabs, body.is-public .fab{display:none}
 .ring-deco::before{content:"";position:absolute;left:62px;bottom:112px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c4f0ff,#3aa7d6 45%,#0b3b57);box-shadow:0 0 40px rgb(46 147 196 / .5)}
 .rule{width:56px;height:1px;background:var(--gold)}
 .pub-sec{display:grid;gap:20px}
+.legal{max-width:720px;margin:28px auto 0;display:grid;gap:12px}
+.legal h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
+.legal h2{font-size:22px;line-height:1.2;margin-top:14px}
+.legal p,.legal li{margin:0;font-size:15.5px;line-height:1.65}
+.legal ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.legal a,.chkl a{color:var(--accent);text-decoration:underline}
 .pub-h{display:grid;gap:8px;max-width:680px}
 .pub-h h2{font-size:clamp(30px,4.4vw,44px);line-height:1.05}
 .pub-h p{margin:0;color:var(--muted);font-size:16px;line-height:1.6}
@@ -758,7 +800,7 @@ body:not(.is-public) .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom
 <footer class="site-foot"><div class="foot-in">
   <div class="foot-brand"><span id="footLogo"></span><p>Mare, foal and stallion records with a breeding calendar that runs itself.</p></div>
   <nav class="foot-col" aria-label="Marebook"><b>Marebook</b><button data-nav="mare-owners">Mare owners</button><button data-nav="stallion-owners">Stallion owners</button><button data-nav="today">Herd management</button><button data-nav="pricing">Pricing</button></nav>
-  <nav class="foot-col" aria-label="Company"><b>Company</b><button data-nav="about">About us</button><button data-nav="contact">Contact us</button><button data-nav="contact" data-topic="Sponsorship / advertising">Advertise with us</button><button data-auth="login">Member log in</button></nav>
+  <nav class="foot-col" aria-label="Company"><b>Company</b><button data-nav="about">About us</button><button data-nav="contact">Contact us</button><button data-nav="contact" data-topic="Sponsorship / advertising">Advertise with us</button><button data-auth="login">Member log in</button><button data-nav="terms">Terms of service</button><button data-nav="privacy">Privacy policy</button></nav>
   <div class="foot-legal"><span>© <span id="yr">2026</span> Hixson Group Enterprises LLC, d/b/a Marebook · Weatherford, Texas</span><span>Reminder schedules are standard defaults. Confirm every protocol with your veterinarian.</span></div>
 </div></footer>
 <nav class="tabs" aria-label="Sections"><div class="tabs-in" id="tabs"></div></nav>
@@ -767,6 +809,11 @@ body:not(.is-public) .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom
 <script>
 (function(){
 "use strict";
+// ---------- appearance ----------
+const THEMES = [["system","System"],["light","Light"],["dark","Dark"],["glass","Frosted glass"]];
+function applyTheme(t){ t = THEMES.some(x => x[0] === t) ? t : "system"; if (t === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); try { localStorage.setItem("marebook-theme", t); } catch(_){} return t; }
+function currentTheme(){ try { return localStorage.getItem("marebook-theme") || "system"; } catch(_){ return "system"; } }
+applyTheme(currentTheme());
 // ---------- helpers ----------
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -859,7 +906,7 @@ const COLLS = ["mares","tasks","studs","orders","expenses","recurring","settings
 let db = null, user = null, assets = null, downloads = null, me = {id:null}, local = false, ready = false, canWrite = true;
 let profiles = {};
 const ui = { view: (location.hash||"").slice(1) || "today", mare:null, barnFilter:"all", barnQ:"", calMonth:TODAY.slice(0,7), calDay:TODAY, studSeg:"browse", studQ:"", studBreed:"", costPeriod:"ytd", costMare:"", costQ:"", costMore:false, barnSeg:"mares", foal:null, foalFilter:"all", stud:null, calMode:"month", calFilter:"all", todoDay:TODAY, studDisc:"", studShip:"", dashMonth:TODAY.slice(0,7), foalMonth:TODAY.slice(0,7), joinType:"mare", contactTopic:"", contactSent:null, authed:false };
-if (!["today","barn","calendar","costs","studs","team","todo","account","plans","landing","integrations","about","contact","mare-owners","stallion-owners","join","members","vet","audit"].includes(ui.view)) ui.view = "today";
+if (!["today","barn","calendar","costs","studs","team","todo","account","plans","landing","integrations","about","contact","mare-owners","stallion-owners","join","members","vet","audit","terms","privacy"].includes(ui.view)) ui.view = "today";
 
 const arr = c => Object.entries(S[c]).map(([id,v]) => ({id, ...v}));
 
@@ -1088,6 +1135,8 @@ function _render(app){
   else if (ui.view === "integrations") app.innerHTML = viewIntegrations();
   else if (ui.view === "about") app.innerHTML = viewAbout();
   else if (ui.view === "contact") app.innerHTML = viewContact();
+  else if (ui.view === "terms") app.innerHTML = viewTerms();
+  else if (ui.view === "privacy") app.innerHTML = viewPrivacy();
   else if (ui.view === "mare-owners") app.innerHTML = viewMareOwners();
   else if (ui.view === "stallion-owners") app.innerHTML = viewStallionOwners();
   else if (ui.view === "join") app.innerHTML = viewJoin();
@@ -2934,7 +2983,7 @@ function navKey(){
   return ui.view;
 }
 function nav(k){
-  const map = {today:["today"], mares:["barn",{barnSeg:"mares"}], foals:["barn",{barnSeg:"foals"}], stallions:["studs",{studSeg:"mine"}], search:["studs",{studSeg:"browse"}], orders:["studs",{studSeg:"orders"}], calendar:["calendar"], todo:["todo"], account:["account"], costs:["costs"], team:["team"], plans:["plans"], landing:["landing"], integrations:["integrations"], about:["about"], contact:["contact",{contactSent:null}], "mare-owners":["mare-owners"], "stallion-owners":["stallion-owners"], join:["join"], members:["members",{}], pricing:["landing"], vet:["vet"], audit:["audit"]};
+  const map = {today:["today"], mares:["barn",{barnSeg:"mares"}], foals:["barn",{barnSeg:"foals"}], stallions:["studs",{studSeg:"mine"}], search:["studs",{studSeg:"browse"}], orders:["studs",{studSeg:"orders"}], calendar:["calendar"], todo:["todo"], account:["account"], costs:["costs"], team:["team"], plans:["plans"], landing:["landing"], integrations:["integrations"], about:["about"], contact:["contact",{contactSent:null}], "mare-owners":["mare-owners"], "stallion-owners":["stallion-owners"], join:["join"], members:["members",{}], pricing:["landing"], vet:["vet"], audit:["audit"], terms:["terms"], privacy:["privacy"]};
   if (k === "members" && cloud) adminRows = null;
   const [v, extra] = map[k] || ["today"]; Object.assign(ui, extra || {}); go(v);
   if (k === "pricing") setTimeout(() => { const t = document.getElementById("pricing"); t && t.scrollIntoView({behavior:"smooth"}); }, 60);
@@ -3100,6 +3149,7 @@ function viewAccount(){
   const grp = (h, rows) => `<section class="sec"><div class="eyebrow">${h}</div><div class="list">${rows.filter(Boolean).join("")}</div></section>`;
   return `${pageBar("Account", cloud ? esc(me.email || "") : "")}
   ${barnSection()}
+  <section class="sec"><div class="eyebrow">Appearance</div><div class="seg" style="margin:0">${THEMES.map(([k, l]) => `<button type="button" data-theme-pick="${k}" aria-pressed="${currentTheme() === k}">${l}</button>`).join("")}</div></section>
   <div class="acct">
   ${grp("Barn", [
     isVetRole() ? "" : row("costs","Costs & profit","Ledger, bills, foal profit, budgets"),
@@ -3112,7 +3162,9 @@ function viewAccount(){
     row("audit","Audit log","Who changed what, and when")])}
   ${grp("Marebook site", [
     row("members","Members & inquiries", `${arr("members").filter(m => m.kind === "member").length} sign-ups · ${arr("members").filter(m => m.kind === "inquiry").length} messages`),
-    row("landing","Public site","Home, owners pages, about, contact")])}
+    row("landing","Public site","Home, owners pages, about, contact"),
+    row("terms","Terms of service","The agreement between you and Marebook"),
+    row("privacy","Privacy policy","What Marebook collects and who sees it")])}
   </div>
   ${installCard()}
   ${canWrite ? `<section class="sec"><details class="fold"><summary><span class="fold-t"><b>Setup & sample data</b><small>Reminder prices, foaling season, sample barn</small></span></summary><div class="row-btns"><button class="btn sm" data-cact="prices">Prices for reminders</button><button class="btn sm" data-act="season-set">Foaling season</button>${arr("mares").some(m=>m.sample) ? `<button class="btn danger sm" data-act="clear-sample">Remove sample data</button>` : `<button class="btn sm" data-act="load-sample">Load a sample barn</button>`}${local ? `<button class="btn sm" data-act="reset-demo">Reset demo</button>` : ""}</div></details></section>` : ""}
@@ -3319,7 +3371,7 @@ const breedLabel = b => b ? (abbr(b) ? abbr(b) + " · " + b : b) : "Breed not li
 const DISCIPLINES = ["Cutting","Reining","Reined cow horse","Barrel racing","Roping","Ranch versatility","Western pleasure","Halter","Hunter / jumper","Dressage","Eventing","Racing","Trail","All-around"];
 const POSITIONS = ["Owner","Stallion manager","Broodmare / barn manager","Booking office","Veterinarian","Other"];
 const CONTACT_PREFS = ["Through Marebook","Phone call","Text message","Email"];
-const PUBLIC_VIEWS = ["landing","about","contact","mare-owners","stallion-owners","join"];
+const PUBLIC_VIEWS = ["landing","about","contact","mare-owners","stallion-owners","join","terms","privacy"];
 const isPublic = () => PUBLIC_VIEWS.includes(ui.view) && !ui.mare && !ui.foal && !ui.stud;
 const acct = () => S.settings.account || {};
 const firstName = n => String(n || "").trim().split(/\s+/)[0] || "";
@@ -3442,10 +3494,15 @@ function alertsList(alerts){
     ? `<div class="alert-row" data-task="${a.t.id}"><span class="dotx ${a.txt==="overdue"?"warn":""}"></span><span><b class="hlink" data-open="${horseOf(a.t).kind}:${horseOf(a.t).id}">${esc(horseOf(a.t).name)}</b> · ${esc(a.t.title)}</span><span class="due ${a.txt==="overdue"?"over":a.txt==="due today"?"today":""}">${a.txt==="overdue"?(-diff(a.t.due,TODAY))+"d late":a.txt==="due today"?"Today":"Tomorrow"}</span></div>`
     : `<div class="alert-row" data-mare="${a.m.id}"><span class="dotx warn"></span><span><b>${esc(a.m.name)}</b> · ${esc(a.txt)}</span><span class="due">Due ${short(dueDate(a.m))}</span></div>`).join("") : `<div class="empty-row">No alerts today. Enjoy the quiet.</div>`}</div>`;
 }
+// Members who help run several barns (a manager, a vet) switch barns from Home.
+function barnPicker(){
+  if (!cloud || myBarns.length < 2) return "";
+  return `<select id="barnSwitch" class="barn-pick" aria-label="Switch barn">${myBarns.map(x => `<option value="${x.id}" ${x.id===barnId?"selected":""}>${esc(x.name)} · ${esc(x.role)}</option>`).join("")}</select>`;
+}
 function viewToday(){
   const mares = arr("mares"), a = acct(), hr = new Date().getHours();
   const greet = (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (a.contact ? ", " + firstName(a.contact) : "");
-  if (!mares.length && !arr("foals").length && !arr("studs").length) return pageBar(esc(greet), esc(long(TODAY))) + importCard() + welcome();
+  if (!mares.length && !arr("foals").length && !arr("studs").length) return pageBar(esc(greet), esc(long(TODAY)), barnPicker()) + importCard() + welcome();
   const open = openTasks(), over = open.filter(t => t.due < TODAY);
   const todayList = arr("tasks").filter(t => liveTask(t) && (t.due === TODAY || (!t.done && t.due < TODAY))).sort((x,y) => (x.done?1:0)-(y.done?1:0) || x.due.localeCompare(y.due));
   const left = todayList.filter(t => !t.done).length;
@@ -3466,7 +3523,7 @@ function viewToday(){
   ];
   const unpaid = arr("expenses").filter(e => e.kind !== "income" && e.status === "unpaid");
   const sl = seasonLine();
-  return `${pageBar(esc(greet), `${esc(a.ranch || "Member home")} · ${esc(long(TODAY))}`)}
+  return `${pageBar(esc(greet), `${esc(cloud ? ((myBarns.find(b => b.id === barnId) || {}).name || a.ranch || "Member home") : (a.ranch || "Member home"))} · ${esc(long(TODAY))}`, barnPicker())}
   <div class="strip">
     <span class="stat"><b>${mares.length}</b> mares</span><span class="stat"><b>${mares.filter(m => m.status === "in-foal").length}</b> in foal</span>
     <span class="stat"><b>${arr("foals").filter(f => f.status === "raising" || f.status === "listed").length}</b> foals on the ground</span>
@@ -3675,6 +3732,49 @@ function viewContact(){
       <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" name="message" rows="5" required placeholder="How many mares, which stallion, or what you'd like to advertise"></textarea></div>
       <button class="btn primary block" type="submit">Send message</button></form></section></div>`;
 }
+// ---------- legal pages ----------
+// DRAFT wording, written to match what the app does today. Have an attorney review before launch.
+const LEGAL_UPDATED = "December 7, 2026";
+const CO = "Hixson Group Enterprises LLC, d/b/a Marebook";
+const legalContact = `<button class="btn link" data-nav="contact">Contact us</button>`;
+function legalPage(title, intro, secs, other){
+  return `<div class="pub"><section class="legal"><div class="eyebrow">Marebook</div><h1>${title}</h1><p class="muted">Last updated ${LEGAL_UPDATED}</p>${intro}
+    ${secs.map(([h, b], i) => `<h2>${i + 1}. ${h}</h2>${b}`).join("")}
+    <div class="row-btns" style="margin-top:14px"><button class="btn" data-nav="${other[0]}">${other[1]}</button><button class="btn" data-nav="contact">Contact us</button></div></section></div>`;
+}
+function viewTerms(){
+  return legalPage("Terms of Service", `<p>These terms are the agreement between you and ${CO} ("Marebook", "we", "us"), of Weatherford, Texas. By creating an account or using Marebook, you agree to them. If you do not agree, do not use Marebook.</p>`, [
+    ["Who can use Marebook", `<p>You must be at least 18 years old and able to enter a contract. If you use Marebook for a ranch, farm, station or other business, you agree to these terms for that business and confirm you are allowed to.</p>`],
+    ["Accounts and barns", `<ul><li>Keep your password private. You are responsible for what happens under your account.</li><li>A barn's owner decides who joins it and what each person can do. Anyone holding your barn's join code can ask to join, so share it only with people you trust.</li><li>You are responsible for the people you invite and for the roles you give them.</li></ul>`],
+    ["Membership and billing", `<p>Marebook's plans and prices are shown in the app. Paid plans are not being charged yet. We will tell you by email before billing begins, and you will not be charged until you choose a paid plan and give a payment method. Prices and plan limits may change; we will tell you before a change affects you.</p>`],
+    ["Your records", `<ul><li>The records, photos, videos and documents you put into Marebook are yours.</li><li>You give us permission to store, copy and display them as needed to run Marebook for you and your barn.</li><li>Stallion listings you publish are public. Do not put anything in a listing that you want kept private.</li><li>You are responsible for the accuracy of what you enter and for having the right to upload it.</li></ul>`],
+    ["Not veterinary advice", `<p>Marebook is a record-keeping and reminder tool. Its reminder schedules, heat and ovulation predictions, due dates, vaccine timing and shipping-date checks are estimates built from standard defaults and the information you enter. They are not veterinary advice and do not replace your veterinarian's judgment. Confirm every protocol and date with your veterinarian. When Marebook reads a paper record with AI, it can misread it; review every entry before you import it.</p>`],
+    ["Stallion listings, shipment requests and contracts", `<p>Marebook does not sell horses, breedings or semen and is not a party to any agreement between a mare owner and a stallion owner. Listings, fees, availability, contracts and shipments are the responsibility of the people involved. We do not verify listings. Carrier schedules and holidays can change; confirm shipping dates with the station and the carrier.</p>`],
+    ["Acceptable use", `<ul><li>Do not use Marebook to break the law or to infringe anyone's rights.</li><li>Do not try to reach another barn's records, or to probe, overload or disrupt the service.</li><li>Do not upload malicious files or post false or misleading listings.</li><li>Do not copy or resell Marebook.</li></ul>`],
+    ["Changes and availability", `<p>We may add, change or remove features. We work to keep Marebook available and your records safe, but we do not promise that it will be uninterrupted or free of errors. Keep your own copies of records you cannot afford to lose; Marebook's exports are there for that.</p>`],
+    ["No warranties", `<p>To the extent the law allows, Marebook is provided "as is" and "as available", without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose and non-infringement.</p>`],
+    ["Limit of liability", `<p>To the extent the law allows, Marebook and its owners, employees and contractors are not liable for indirect, incidental, special or consequential damages, or for lost profits, lost records, or the loss, injury or death of an animal, arising from your use of Marebook. Our total liability for any claim is limited to the greater of what you paid us in the 12 months before the claim or $100.</p>`],
+    ["Ending your membership", `<p>You may stop using Marebook at any time, and you may ask us to delete your account and your barn. We may suspend or close an account that breaks these terms or puts other members at risk.</p>`],
+    ["Changes to these terms", `<p>We may update these terms. If a change is significant, we will tell you by email or in the app before it takes effect. Using Marebook after that means you accept the updated terms.</p>`],
+    ["Governing law", `<p>Texas law governs these terms. Any dispute will be brought in the state or federal courts serving Parker County, Texas.</p>`],
+    ["Contact", `<p>Questions about these terms: ${legalContact}.</p>`]
+  ], ["privacy", "Privacy policy"]);
+}
+function viewPrivacy(){
+  return legalPage("Privacy Policy", `<p>This policy explains what ${CO} ("Marebook", "we", "us") collects when you use Marebook, how we use it, and who can see it.</p>`, [
+    ["What we collect", `<ul><li><b>Account details:</b> your name, email address, password (stored in scrambled form by our sign-in provider; we cannot read it), phone number, farm or ranch name, address or town, position and chosen plan.</li><li><b>Barn records:</b> everything you and your team enter about mares, foals, stallions, exams, breedings, tasks, costs and contracts.</li><li><b>Files:</b> photos, videos and documents you upload.</li><li><b>Change history:</b> a log of who added, changed or deleted each record, and when.</li><li><b>Messages:</b> what you send through Contact us.</li><li><b>Technical data:</b> the companies that host Marebook record standard connection details such as IP address, browser type and time of request.</li></ul>`],
+    ["How we use it", `<ul><li>To run Marebook: keeping your records, syncing them to your team and scheduling reminders.</li><li>To send account emails, such as sign-up confirmation and password reset.</li><li>To answer your questions and send notices about the service and Marebook updates. You can opt out of updates that are not about your account.</li><li>To keep Marebook secure and fix problems.</li></ul><p>We do not sell your personal information, and Marebook has no advertising trackers.</p>`],
+    ["Who can see your records", `<ul><li><b>Your barn's team.</b> People you invite see your barn's records according to their role. Vets see records but not costs; viewers cannot edit.</li><li><b>The public.</b> Stallion listings you publish, including the contact details you put on them, are visible to everyone.</li><li><b>Anyone with a file's link.</b> Photos, videos and documents are stored at long, hard-to-guess web addresses that are not password-protected. Anyone who has a file's address can open it, so share those links with care.</li><li><b>Marebook staff</b> who need access to support you or run the service.</li></ul>`],
+    ["Companies that help us run Marebook", `<ul><li><b>Supabase</b> stores the database, sign-in details and files, in the United States.</li><li><b>Netlify</b> hosts the website and app.</li><li><b>Anthropic</b> reads the photo or PDF when you choose to import a paper mare card with AI. The file is sent only when you start an import.</li><li><b>Google Fonts and jsDelivr</b> deliver fonts and code to your browser and receive your IP address when they do.</li></ul><p>Voice dictation uses the speech recognition built into your browser, which may send audio to your browser's maker. We may also disclose information when the law requires it.</p>`],
+    ["What is stored on your device", `<p>Marebook keeps a copy of your barn on your phone or computer so it works without a signal, along with your sign-in session and, if you choose "Remember me", your email address. It does not use advertising cookies.</p>`],
+    ["Text messages", `<p>Marebook does not send text messages today. If text reminders are added, they will be sent only to people who turn them on.</p>`],
+    ["How long we keep it", `<p>We keep your account and barn records for as long as your account is open. When you ask us to delete your account or barn, we delete its records and files, except copies held briefly in backups and anything the law requires us to keep.</p>`],
+    ["Security", `<p>Connections to Marebook are encrypted, and the database enforces which barn and role may read or change each record. No system is perfectly secure, and we cannot guarantee that information will never be accessed without permission.</p>`],
+    ["Your choices", `<ul><li>See and correct your records in the app at any time.</li><li>Export your records from the app.</li><li>Ask us to delete your account, or to tell you what we hold about you.</li></ul>`],
+    ["Children", `<p>Marebook is for adults. We do not knowingly collect information from anyone under 18.</p>`],
+    ["Changes and contact", `<p>We may update this policy and will post the new date at the top. If a change is significant, we will tell you by email or in the app. Privacy questions and requests: ${legalContact}.</p>`]
+  ], ["terms", "Terms of service"]);
+}
 function viewJoin(){
   if (ui.joinSent) return `<div class="pub"><section class="card thanks" style="margin-top:28px;display:grid;gap:10px"><div class="eyebrow">One more step</div><h1 style="font-size:40px">Check your email.</h1><p class="muted" style="margin:0;max-width:50ch">We sent a confirmation link to <b>${esc(ui.joinSent)}</b>. Tap it on this device and your barn opens.</p><div class="row-btns"><button class="btn" data-auth="login">I've confirmed, log in</button></div></section></div>`;
   const t = ui.joinType === "stallion" ? "stallion" : "mare";
@@ -3695,7 +3795,7 @@ function viewJoin(){
       <form class="form" id="joinF">${fields}
         <div class="two">${fl("j-email","Email",`<input id="j-email" name="email" type="email" required autocomplete="email">`)}${fl("j-phone","Phone",`<input id="j-phone" name="phone" type="tel" autocomplete="tel" placeholder="817-555-0100">`)}</div>
         ${fl("j-pw","Password",`<input id="j-pw" name="pw" type="password" minlength="8" required autocomplete="new-password"><div class="hint">8 or more characters.</div>`)}
-        <label class="chkl"><input type="checkbox" name="agree" required> I agree to the Marebook membership terms</label>
+        <label class="chkl"><input type="checkbox" name="agree" required> <span>I agree to the <a href="#terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="#privacy" target="_blank" rel="noopener">Privacy Policy</a></span></label>
         <button class="btn primary block" type="submit">${t === "stallion" ? "Create station account" : "Start membership"}</button>
         <p class="hint">${CLOUD_ON ? "Your barn is private to you and the people you invite. Billing starts at launch; until then every plan is free." : "Preview: this sets up your barn profile here and your password isn't saved. Secure sign-in and billing arrive with launch."}</p></form></div></section></div>`;
 }
@@ -4020,7 +4120,7 @@ async function cloudLogin(f, root){
   close(); try { await enterCloud(data.user); nav("today"); toast("Welcome back"); } catch(e){ toast("Couldn't open your barn: " + (e.message || "try again")); }
 }
 async function cloudJoin(f, rec, pw){
-  const {data, error} = await sb.auth.signUp({email:rec.email, password:pw, options:{data:{contact:rec.contact, ranch:rec.ranch, type:rec.type, position:rec.position, phone:rec.phone, address:rec.address, city:rec.city, plan:rec.plan}, emailRedirectTo: location.origin + location.pathname}});
+  const {data, error} = await sb.auth.signUp({email:rec.email, password:pw, options:{data:{contact:rec.contact, ranch:rec.ranch, type:rec.type, position:rec.position, phone:rec.phone, address:rec.address, city:rec.city, plan:rec.plan, agreedTerms:LEGAL_UPDATED}, emailRedirectTo: location.origin + location.pathname}});
   if (error){ toast(/registered/i.test(error.message) ? "That email already has an account. Log in instead." : error.message); return; }
   try { await sb.from("signups").insert({kind:"member", data:rec}); } catch(_){}
   if (data.session){ await enterCloud(data.user); if (rec.type !== "stallion") nav("today"); toast(`Welcome to Marebook, ${firstName(rec.contact)}`); }
@@ -4048,6 +4148,10 @@ function barnSection(){
     </div>
     <p class="hint" style="margin:10px 0 0">Share the join code with your barn manager, hands, vet or trainer. They create a Marebook account, enter the code here (vets pick Join as Vet), and see this barn. Vets see records, exams and documents but not costs. Set what each person can do on the Team page; Viewers can look but not change anything.</p></div></section>`;
 }
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-theme-pick]"); if (!b) return;
+  applyTheme(b.dataset.themePick); b.parentElement.querySelectorAll("[data-theme-pick]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+});
 document.addEventListener("click", async ev => {
   const el = ev.target.closest("[data-act]"); if (!el || !cloud) return;
   if (el.dataset.act === "join-barn"){
