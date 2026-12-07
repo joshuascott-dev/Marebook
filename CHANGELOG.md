@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.1 · Security hardening
+- **Files are private.** Photos, videos and documents are no longer open to anyone with the link. The app opens them through links that expire after an hour. A listed stallion's photos, video and pedigree stay public with his listing.
+- **Joining a barn needs the owner's approval.** Entering a barn's code now files a request. The person sees nothing until the owner approves them on the Team page (and picks their role). Home tells the owner when someone is waiting.
+- **Join codes** are 10 characters instead of 6, lock out after five wrong tries an hour, and the owner can set a new one from Account.
+- **Public forms** (sign-up, Contact us) accept five messages an hour from one address and refuse oversized messages.
+- **Database:** helper functions moved out of the public API; record size, barn count and upload types are capped; the barn's code can't be edited directly. Re-run `supabase/schema.sql` to upgrade.
+- Fixed: receipt images and links did not open for signed-in members.
+
 ## v15 · Nobody loses their preview barn
 - **"Your barn is still here":** the log-in and join screens now tell anyone whose device holds horses from the preview that they're safe and will be offered to bring them in after logging in.
 - **Download a backup:** one tap saves the whole preview barn to a file, before or after logging in.
