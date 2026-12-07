@@ -810,9 +810,9 @@ body:not(.is-public) .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom
 (function(){
 "use strict";
 // ---------- appearance ----------
-const THEMES = [["system","System"],["light","Light"],["dark","Dark"],["glass","Frosted glass"]];
+const THEMES = [["glass","Frosted glass"],["light","Light"],["dark","Dark"],["system","System"]];
 function applyTheme(t){ t = THEMES.some(x => x[0] === t) ? t : "system"; if (t === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); try { localStorage.setItem("marebook-theme", t); } catch(_){} return t; }
-function currentTheme(){ try { return localStorage.getItem("marebook-theme") || "system"; } catch(_){ return "system"; } }
+function currentTheme(){ try { return localStorage.getItem("marebook-theme") || "glass"; } catch(_){ return "glass"; } }
 applyTheme(currentTheme());
 // ---------- helpers ----------
 const $ = s => document.querySelector(s);
