@@ -279,6 +279,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;text-wrap:balance
 .crumbs{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .crumbs button{background:none;border:0;padding:0;color:var(--accent);font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
 .pagebar .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.barn-pick{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);max-width:100%}
 .profile{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
 @media (max-width:680px){.profile{grid-template-columns:1fr}}
 .pf-photo{display:grid;gap:8px;align-content:start}
@@ -3452,10 +3453,15 @@ function alertsList(alerts){
     ? `<div class="alert-row" data-task="${a.t.id}"><span class="dotx ${a.txt==="overdue"?"warn":""}"></span><span><b class="hlink" data-open="${horseOf(a.t).kind}:${horseOf(a.t).id}">${esc(horseOf(a.t).name)}</b> · ${esc(a.t.title)}</span><span class="due ${a.txt==="overdue"?"over":a.txt==="due today"?"today":""}">${a.txt==="overdue"?(-diff(a.t.due,TODAY))+"d late":a.txt==="due today"?"Today":"Tomorrow"}</span></div>`
     : `<div class="alert-row" data-mare="${a.m.id}"><span class="dotx warn"></span><span><b>${esc(a.m.name)}</b> · ${esc(a.txt)}</span><span class="due">Due ${short(dueDate(a.m))}</span></div>`).join("") : `<div class="empty-row">No alerts today. Enjoy the quiet.</div>`}</div>`;
 }
+// Members who help run several barns (a manager, a vet) switch barns from Home.
+function barnPicker(){
+  if (!cloud || myBarns.length < 2) return "";
+  return `<select id="barnSwitch" class="barn-pick" aria-label="Switch barn">${myBarns.map(x => `<option value="${x.id}" ${x.id===barnId?"selected":""}>${esc(x.name)} · ${esc(x.role)}</option>`).join("")}</select>`;
+}
 function viewToday(){
   const mares = arr("mares"), a = acct(), hr = new Date().getHours();
   const greet = (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (a.contact ? ", " + firstName(a.contact) : "");
-  if (!mares.length && !arr("foals").length && !arr("studs").length) return pageBar(esc(greet), esc(long(TODAY))) + importCard() + welcome();
+  if (!mares.length && !arr("foals").length && !arr("studs").length) return pageBar(esc(greet), esc(long(TODAY)), barnPicker()) + importCard() + welcome();
   const open = openTasks(), over = open.filter(t => t.due < TODAY);
   const todayList = arr("tasks").filter(t => liveTask(t) && (t.due === TODAY || (!t.done && t.due < TODAY))).sort((x,y) => (x.done?1:0)-(y.done?1:0) || x.due.localeCompare(y.due));
   const left = todayList.filter(t => !t.done).length;
@@ -3476,7 +3482,7 @@ function viewToday(){
   ];
   const unpaid = arr("expenses").filter(e => e.kind !== "income" && e.status === "unpaid");
   const sl = seasonLine();
-  return `${pageBar(esc(greet), `${esc(a.ranch || "Member home")} · ${esc(long(TODAY))}`)}
+  return `${pageBar(esc(greet), `${esc(cloud ? ((myBarns.find(b => b.id === barnId) || {}).name || a.ranch || "Member home") : (a.ranch || "Member home"))} · ${esc(long(TODAY))}`, barnPicker())}
   <div class="strip">
     <span class="stat"><b>${mares.length}</b> mares</span><span class="stat"><b>${mares.filter(m => m.status === "in-foal").length}</b> in foal</span>
     <span class="stat"><b>${arr("foals").filter(f => f.status === "raising" || f.status === "listed").length}</b> foals on the ground</span>
