@@ -59,9 +59,10 @@
   --warn:#e8915e; --warn-soft:rgb(232 145 94 / .16); --danger:#e77272; --ok:#6fc596;
   --shadow:0 1px 0 rgb(255 255 255 / .08) inset, 0 16px 40px -22px rgb(0 0 0 / .7); color-scheme:dark }}
 :root[data-theme="glass"] body{background:
-  radial-gradient(900px 600px at 8% -10%, rgb(44 140 143 / .28), transparent 60%),
-  radial-gradient(700px 500px at 100% 20%, rgb(46 147 196 / .22), transparent 60%),
-  radial-gradient(800px 600px at 50% 110%, rgb(184 146 76 / .18), transparent 60%),
+  radial-gradient(900px 600px at 8% -10%, rgb(44 140 143 / .38), transparent 60%),
+  radial-gradient(700px 500px at 100% 20%, rgb(46 147 196 / .3), transparent 60%),
+  radial-gradient(600px 400px at 20% 60%, rgb(198 205 210 / .35), transparent 60%),
+  radial-gradient(800px 600px at 50% 110%, rgb(184 146 76 / .24), transparent 60%),
   var(--bg);background-attachment:fixed}
 :root[data-theme="glass"] .card,:root[data-theme="glass"] .list,:root[data-theme="glass"] .welcome,:root[data-theme="glass"] .fold,:root[data-theme="glass"] .kpi,:root[data-theme="glass"] .howto,:root[data-theme="glass"] .aud button{
   background:var(--surface);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-color:var(--line)}
@@ -72,6 +73,13 @@
 :root[data-theme="glass"] .tabs{background:var(--surface);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-top-color:var(--line)}
 :root[data-theme="glass"] .btn,:root[data-theme="glass"] .field input,:root[data-theme="glass"] .field select,:root[data-theme="glass"] .field textarea,:root[data-theme="glass"] .barn-pick{background:var(--sunk);border-color:var(--line)}
 :root[data-theme="glass"] .btn.primary{background:var(--accent);border-color:transparent}
+:root[data-theme="glass"] .hero-x{background:radial-gradient(900px 440px at 12% -10%,rgb(44 140 143 / .38),transparent 60%),radial-gradient(640px 320px at 95% 110%,rgb(46 147 196 / .26),transparent 60%),rgb(10 14 16 / .62);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom:1px solid rgb(255 255 255 / .12)}
+:root[data-theme="glass"] .hero-x .ring-deco{border-color:rgb(198 230 232 / .45)}
+:root[data-theme="glass"] .cta{background:radial-gradient(700px 300px at 0% 0%,rgb(44 140 143 / .4),transparent 60%),rgb(10 14 16 / .66);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid rgb(255 255 255 / .12)}
+:root[data-theme="glass"] .feature,:root[data-theme="glass"] .plan,:root[data-theme="glass"] .tile,:root[data-theme="glass"] .stud2,:root[data-theme="glass"] .thanks{background:var(--surface);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-color:var(--line)}
+:root[data-theme="glass"] .pub .btn.on-dark{background:rgb(255 255 255 / .12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-color:rgb(255 255 255 / .25)}
+:root[data-theme="glass"] .logo{border-radius:16px;border:1px solid rgb(255 255 255 / .14);box-shadow:0 10px 30px -14px rgb(0 0 0 / .7)}
+:root[data-theme="glass"] .brand .logo{border-radius:10px}
 :root[data-theme="glass"] .banner{background:rgb(184 146 76 / .14);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   :root[data-theme="glass"]{--surface:rgb(255 255 255 / .88);--sunk:rgb(255 255 255 / .7)}
