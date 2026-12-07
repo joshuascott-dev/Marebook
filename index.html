@@ -1117,7 +1117,7 @@ function renderTabs(){
   const bot = [["today","Home","today"],["todo","To-Do","check"],["calendar","Calendar","cal"],["mares","Horses","barn"],["account","Account","team"]];
   $("#tabs").innerHTML = bot.map(([v,l,i]) => `<button class="tab" data-nav="${v}" ${(k===v || (v==="mares" && horses))?'aria-current="page"':""}>${svg(i)}<span>${l}</span></button>`).join("");
 }
-function go(v){ ui.view = v; ui.mare = null; ui.foal = null; ui.stud = null; try{ history.replaceState(null,"","#"+v);}catch(_){} close(); render(); window.scrollTo(0,0); }
+function go(v){ if (cloud && v === "team" && sb) loadMembers().then(render).catch(() => {}); ui.view = v; ui.mare = null; ui.foal = null; ui.stud = null; try{ history.replaceState(null,"","#"+v);}catch(_){} close(); render(); window.scrollTo(0,0); }
 function render(){
   renderTabs();
   const app = $("#app"), ae = document.activeElement;
@@ -1300,11 +1300,13 @@ function viewOrders(){
 function viewTeam(){
   const ids = new Set(); for (const c of ["mares","tasks","studs","orders","expenses"]) for (const v of Object.values(S[c])) ["createdBy","assignee","doneBy","requestedBy","paidBy"].forEach(f=>v[f]&&ids.add(v[f]));
   if (me.id) ids.add(me.id);
-  if (cloud) for (const x of barnMembers) ids.add(x.user_id);
+  if (cloud) for (const x of barnMembers) if (x.role !== "Pending") ids.add(x.user_id);
+  const pend = cloud ? barnMembers.filter(x => x.role === "Pending") : [], iOwn = cloud && roleOf(me.id) === "Owner";
   const open = openTasks();
   const people = [...ids].map(id => ({id, n: open.filter(t=>t.assignee===id).length, over: open.filter(t=>t.assignee===id && t.due<TODAY).length}));
   const unassigned = open.filter(t=>!t.assignee && diff(t.due,TODAY)<=14);
   return `${pageBar("Team", crumb("account","Account"))}
+  ${pend.length ? `<section class="sec"><div class="sec-h"><h2>Waiting to join · ${pend.length}</h2></div><div class="list">${pend.map(x => `<div class="person" style="flex-wrap:wrap"><span class="n">${esc(x.display_name || x.email || "New member")}<br><span class="muted" style="font-size:13px;font-weight:500">${esc(x.email || "")}${x.requested_role ? " · asked to join as " + esc(x.requested_role) : ""}</span></span>${iOwn ? `<select class="datein" id="ap-${esc(x.user_id)}" aria-label="Role for ${esc(x.display_name || "new member")}">${ROLES.filter(r => r !== "Owner").map(r => `<option ${r === (x.requested_role || "Staff") ? "selected" : ""}>${r}</option>`).join("")}</select><button class="btn sm primary" data-approve="${esc(x.user_id)}">Approve</button><button class="btn sm" data-decline="${esc(x.user_id)}">Decline</button>` : `<span class="muted" style="font-size:13px">The owner approves</span>`}</div>`).join("")}</div><p class="hint">They entered this barn's code. They see nothing here until you approve them.</p></section>` : ""}
   <section class="sec"><div class="sec-h"><h2>On this barn</h2></div>
     <div class="list">${people.length ? people.map(p=>`<div class="person"><img src="${esc(pav(p.id))}" alt=""><span class="n">${esc(pname(p.id))}${p.id===me.id?' <span class="muted">(you)</span>':""}</span><span class="muted" style="font-size:13px">${p.n} open${p.over?` · <span style="color:var(--warn)">${p.over} late</span>`:""}</span><select class="datein" data-role="${esc(p.id)}" aria-label="Role" ${canWrite?"":"disabled"}>${ROLES.map(r => `<option ${roleOf(p.id)===r?"selected":""}>${r}</option>`).join("")}</select></div>`).join("") : `<div class="empty-row">${local?"Team members appear once the barn is saved.":"Just you so far."}</div>`}</div></section>
   ${cloud ? barnSection() : ""}<section class="sec" ${cloud?"hidden":""}><div class="howto"><b>Add hands, vets and trainers</b><ol><li>Tap Share on this page.</li><li>Add each person and give them Contributor access so they can tick off tasks.</li><li>Assign any checklist item by tapping it.</li></ol></div></section>
@@ -1748,7 +1750,7 @@ function expForm(eid, pre){
     <div class="two"><div class="field"><label for="e-method">Method</label><select id="e-method" name="method"><option value=""></option>${METHODS.map(x=>`<option ${e.method===x?"selected":""}>${x}</option>`).join("")}</select></div>
       <div class="field"><label for="e-by">Paid by</label><select id="e-by" name="paidBy">${people.map(id => `<option value="${esc(id)}" ${e.paidBy===id?"selected":""}>${esc(pname(id))}${id===me.id?" (you)":""}</option>`).join("")}</select></div></div>
     <div class="checks"><label><input type="checkbox" name="reimburse" ${e.reimburse?"checked":""}> Paid out of pocket, owed back</label>${e.reimburse?`<label><input type="checkbox" name="reimbursed" ${e.reimbursed?"checked":""}> Repaid</label>`:""}</div>`}
-    ${e.receipt ? `<div class="receipt">${/^image\//.test(e.receipt.type||"") ? `<img src="/_blob/${esc(e.receipt.id)}" alt="Receipt">` : `<a href="/_blob/${esc(e.receipt.id)}" target="_blank" rel="noopener">${esc(e.receipt.name||"Receipt")}</a>`}<label><input type="checkbox" name="dropReceipt"> Remove</label></div>` : ""}
+    ${e.receipt ? `<div class="receipt">${/^image\//.test(e.receipt.type||"") ? `<img src="${esc(photoUrl(e.receipt))}" alt="Receipt">` : `<a href="${esc(photoUrl(e.receipt))}" target="_blank" rel="noopener">${esc(e.receipt.name||"Receipt")}</a>`}<label><input type="checkbox" name="dropReceipt"> Remove</label></div>` : ""}
     ${assets && canWrite ? `<div class="field"><label for="e-file">${e.receipt?"Replace receipt":"Receipt or invoice"}</label><input id="e-file" name="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf">${sampleImg ? `<div class="row-btns" style="margin-top:6px"><button class="btn sm primary" type="button" id="scanBtn">Scan receipt with AI</button><span class="hint">Fills vendor, date, amount and category from the photo.</span></div>` : ""}</div>` : ""}
     <div class="field"><label for="e-notes">Notes</label><textarea id="e-notes" name="notes" placeholder="Invoice #, drug lot, what was done">${esc(e.notes)}</textarea></div>
     ${e.taskId && S.tasks[e.taskId] ? `<div class="hint">Linked to checklist item: ${esc(S.tasks[e.taskId].title)}</div>` : ""}${e.orderId ? `<div class="hint">Linked to a semen order.</div>` : ""}
@@ -2129,7 +2131,34 @@ document.addEventListener("click", async ev => {
   else if (a === "undo-sale"){ const fo = S.foals[fid]; for (const s of ["_sale","_comm","_fees","_mkt"]) if (S.expenses[fid+s]) await del("expenses", fid+s); await put("foals", fid, {...fo, status: fo.asking ? "listed" : "raising", soldOn:"", soldPrice:0, buyer:"", saleType:""}); toast("Sale undone"); }
 });
 
-const photoUrl = p => LURL[p.id] || (CLOUD_MEDIA && String(p.id).includes("/") ? CLOUD_MEDIA + p.id : "/_blob/" + p.id);
+// Cloud files are private. A link is signed for an hour, reused for 50 minutes, then renewed.
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==", SIGNED = {}, signWant = new Set(); let signTimer = null;
+const isCloudFile = id => !!CLOUD_MEDIA && String(id).includes("/");
+async function signNow(){
+  signTimer = null; const ids = [...signWant]; signWant.clear(); if (!ids.length || !sb) return;
+  let changed = false;
+  for (let i = 0; i < ids.length; i += 100){
+    const part = ids.slice(i, i + 100);
+    try { const {data} = await sb.storage.from("media").createSignedUrls(part, 3600);
+      part.forEach((path, j) => { const r = (data || [])[j]; if (r && r.signedUrl){ LURL[path] = r.signedUrl; SIGNED[path] = Date.now() + 50 * 60000; changed = true; } else SIGNED[path] = Date.now() + 5 * 60000; });
+    } catch(_){ for (const path of part) SIGNED[path] = Date.now() + 60000; }
+  }
+  if (changed) render();
+}
+const photoUrl = p => { const id = String(p.id);
+  if (!isCloudFile(id)) return LURL[id] || "/_blob/" + id;
+  if (!SIGNED[id] || SIGNED[id] < Date.now()){ SIGNED[id] = Date.now() + 15000; signWant.add(id); if (!signTimer) signTimer = setTimeout(signNow, 40); }
+  return LURL[id] || BLANK; };
+// A fresh link for code that reads the file itself (re-reading a card, opening a stale link).
+async function mediaUrl(p){ const id = String(p.id); if (!isCloudFile(id)) return photoUrl(p); const {data} = await sb.storage.from("media").createSignedUrl(id, 300); return (data && data.signedUrl) || ""; }
+// A page left open for over an hour holds expired links: sign again at the moment of the click.
+document.addEventListener("click", ev => {
+  const a = ev.target.closest && ev.target.closest('a[href*="/storage/v1/object/sign/media/"]'); if (!a) return;
+  const m = /\/object\/sign\/media\/([^?]+)/.exec(a.getAttribute("href") || ""); if (!m) return; const path = decodeURIComponent(m[1]);
+  if (SIGNED[path] && Date.now() < SIGNED[path] + 9 * 60000) return;   // signed under an hour ago: still good
+  ev.preventDefault(); const w = window.open("about:blank", "_blank");
+  mediaUrl({id:path}).then(u => { if (w && u) w.location.href = u; else if (w) w.close(); }).catch(() => { if (w) w.close(); });
+});
 function thumbs(kind, id, photos, big, canAdd = true){
   const ps = photos || [];
   const add = canAdd && canWrite && assets ? `<label class="thumb add" title="Add photo">+<span>Photo</span><input type="file" accept="image/*" data-photo-add="${kind}:${id}" hidden></label>` : "";
@@ -2481,7 +2510,7 @@ function cardReview(job, q){
 }
 async function cardReread(mareId, i){
   const m = S.mares[mareId], c = (m.cards || [])[+i]; if (!c || !c.id) return;
-  try { const b = await (await fetch(photoUrl(c))).blob(); const f = new File([b], c.name || "card", {type: c.type || b.type}); cardNext([{mareId, file:f, name:c.name || "Card", ref:c}]); }
+  try { const b = await (await fetch(await mediaUrl(c))).blob(); const f = new File([b], c.name || "card", {type: c.type || b.type}); cardNext([{mareId, file:f, name:c.name || "Card", ref:c}]); }
   catch(_){ toast("Couldn't open that card. Try uploading it again."); }
 }
 async function cardTemplate(){
@@ -3538,7 +3567,7 @@ function viewToday(){
     ${over.length ? `<span class="stat alert"><b>${over.length}</b> overdue</span>` : ""}
     ${unpaid.length && !isVetRole() ? `<span class="stat alert" data-go="costs" role="button" tabindex="0" style="cursor:pointer"><b>${money(unpaid.reduce((s,e) => s + (Number(e.amount)||0), 0), false)}</b> unpaid</span>` : ""}
   </div>
-  ${importCard()}
+  ${importCard()}${(n => n && roleOf(me.id) === "Owner" ? `<button class="fold foldbtn" data-nav="team" style="margin-top:14px"><span class="fold-t"><b>${n} ${n === 1 ? "person is" : "people are"} waiting to join this barn</b><small>Approve or decline on the Team page</small></span></button>` : "")(cloud ? barnMembers.filter(x => x.role === "Pending").length : 0)}
   <div class="finder">${combo("cHerd", "Find a mare, foal or stallion…", herd)}${canWrite ? `<button class="btn primary" data-addmenu>+ Add</button>` : ""}</div>
   <div class="home">
     <div class="home-col">
@@ -3755,7 +3784,7 @@ function legalPage(title, intro, secs, other){
 function viewTerms(){
   return legalPage("Terms of Service", `<p>These terms are the agreement between you and ${CO} ("Marebook", "we", "us"), of Weatherford, Texas. By creating an account or using Marebook, you agree to them. If you do not agree, do not use Marebook.</p>`, [
     ["Who can use Marebook", `<p>You must be at least 18 years old and able to enter a contract. If you use Marebook for a ranch, farm, station or other business, you agree to these terms for that business and confirm you are allowed to.</p>`],
-    ["Accounts and barns", `<ul><li>Keep your password private. You are responsible for what happens under your account.</li><li>A barn's owner decides who joins it and what each person can do. Anyone holding your barn's join code can ask to join, so share it only with people you trust.</li><li>You are responsible for the people you invite and for the roles you give them.</li></ul>`],
+    ["Accounts and barns", `<ul><li>Keep your password private. You are responsible for what happens under your account.</li><li>A barn's owner decides who joins it and what each person can do. Anyone holding your barn's join code can ask to join; nobody gets in until the owner approves them. Share the code only with people you trust, and set a new one if it gets out.</li><li>You are responsible for the people you invite and for the roles you give them.</li></ul>`],
     ["Membership and billing", `<p>Marebook's plans and prices are shown in the app. Paid plans are not being charged yet. We will tell you by email before billing begins, and you will not be charged until you choose a paid plan and give a payment method. Prices and plan limits may change; we will tell you before a change affects you.</p>`],
     ["Your records", `<ul><li>The records, photos, videos and documents you put into Marebook are yours.</li><li>You give us permission to store, copy and display them as needed to run Marebook for you and your barn.</li><li>Stallion listings you publish are public. Do not put anything in a listing that you want kept private.</li><li>You are responsible for the accuracy of what you enter and for having the right to upload it.</li></ul>`],
     ["Not veterinary advice", `<p>Marebook is a record-keeping and reminder tool. Its reminder schedules, heat and ovulation predictions, due dates, vaccine timing and shipping-date checks are estimates built from standard defaults and the information you enter. They are not veterinary advice and do not replace your veterinarian's judgment. Confirm every protocol and date with your veterinarian. When Marebook reads a paper record with AI, it can misread it; review every entry before you import it.</p>`],
@@ -3774,7 +3803,7 @@ function viewPrivacy(){
   return legalPage("Privacy Policy", `<p>This policy explains what ${CO} ("Marebook", "we", "us") collects when you use Marebook, how we use it, and who can see it.</p>`, [
     ["What we collect", `<ul><li><b>Account details:</b> your name, email address, password (stored in scrambled form by our sign-in provider; we cannot read it), phone number, farm or ranch name, address or town, position and chosen plan.</li><li><b>Barn records:</b> everything you and your team enter about mares, foals, stallions, exams, breedings, tasks, costs and contracts.</li><li><b>Files:</b> photos, videos and documents you upload.</li><li><b>Change history:</b> a log of who added, changed or deleted each record, and when.</li><li><b>Messages:</b> what you send through Contact us.</li><li><b>Technical data:</b> the companies that host Marebook record standard connection details such as IP address, browser type and time of request.</li></ul>`],
     ["How we use it", `<ul><li>To run Marebook: keeping your records, syncing them to your team and scheduling reminders.</li><li>To send account emails, such as sign-up confirmation and password reset.</li><li>To answer your questions and send notices about the service and Marebook updates. You can opt out of updates that are not about your account.</li><li>To keep Marebook secure and fix problems.</li></ul><p>We do not sell your personal information, and Marebook has no advertising trackers.</p>`],
-    ["Who can see your records", `<ul><li><b>Your barn's team.</b> People you invite see your barn's records according to their role. Vets see records but not costs; viewers cannot edit.</li><li><b>The public.</b> Stallion listings you publish, including the contact details you put on them, are visible to everyone.</li><li><b>Anyone with a file's link.</b> Photos, videos and documents are stored at long, hard-to-guess web addresses that are not password-protected. Anyone who has a file's address can open it, so share those links with care.</li><li><b>Marebook staff</b> who need access to support you or run the service.</li></ul>`],
+    ["Who can see your records", `<ul><li><b>Your barn's team.</b> People you invite see your barn's records according to their role. Vets see records but not costs; viewers cannot edit.</li><li><b>The public.</b> Stallion listings you publish, including the contact details you put on them, are visible to everyone.</li><li><b>Your files.</b> Photos, videos and documents are private to your barn. The app opens them through links that stop working after an hour. The exception is a listed stallion's photos, video and pedigree, which are public like the rest of his listing.</li><li><b>Marebook staff</b> who need access to support you or run the service.</li></ul>`],
     ["Companies that help us run Marebook", `<ul><li><b>Supabase</b> stores the database, sign-in details and files, in the United States.</li><li><b>Netlify</b> hosts the website and app.</li><li><b>Anthropic</b> reads the photo or PDF when you choose to import a paper mare card with AI. The file is sent only when you start an import.</li><li><b>Google Fonts and jsDelivr</b> deliver fonts and code to your browser and receive your IP address when they do.</li></ul><p>Voice dictation uses the speech recognition built into your browser, which may send audio to your browser's maker. We may also disclose information when the law requires it.</p>`],
     ["What is stored on your device", `<p>Marebook keeps a copy of your barn on your phone or computer so it works without a signal, along with your sign-in session and, if you choose "Remember me", your email address. It does not use advertising cookies.</p>`],
     ["Text messages", `<p>Marebook does not send text messages today. If text reminders are added, they will be sent only to people who turn them on.</p>`],
@@ -3910,7 +3939,7 @@ document.addEventListener("submit", async ev => {
   if (f.id === "contactF"){
     ev.preventDefault(); const g = n => val(f, n);
     const inq = {kind:"inquiry", name:g("name"), email:g("email"), phone:g("phone"), topic:g("topic"), message:g("message"), createdAt:new Date().toISOString(), createdBy:me.id};
-    if (CLOUD_ON){ const {error} = await sb.from("signups").insert({kind:"inquiry", data:inq}); if (error){ toast("Couldn't send. Check your connection and try again."); return; } }
+    if (CLOUD_ON){ const {error} = await sb.from("signups").insert({kind:"inquiry", data:inq}); if (error){ toast(/too many|too long|busy/i.test(error.message || "") ? error.message : "Couldn't send. Check your connection and try again."); return; } }
     else await put("members", uid(), inq);
     ui.contactSent = g("name") || "friend"; render(); window.scrollTo(0,0);
   }
@@ -3926,7 +3955,7 @@ document.addEventListener("change", ev => {
 // app stays in on-device preview mode; inside Claude it uses Claude's own storage.
 const CFG = window.MAREBOOK_CONFIG || {};
 const CLOUD_ON = !window.claude && !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
-let sb = null, cloud = false, barnId = null, myBarns = [], barnMembers = [], adminRows = null, cloudErr = "";
+let sb = null, cloud = false, barnId = null, myBarns = [], pendingBarns = [], barnMembers = [], adminRows = null, cloudErr = "";
 let CLOUD_MEDIA = "";
 const REM_KEY = "marebook-remember-session";
 const remember = () => { try { return localStorage.getItem(REM_KEY) !== "0"; } catch(_){ return true; } };
@@ -3994,10 +4023,10 @@ function subscribeBarn(){
   }).subscribe();
 }
 async function loadMembers(){
-  const {data} = await sb.from("barn_members").select("user_id,role,display_name,email").eq("barn_id", barnId);
+  const {data} = await sb.from("barn_members").select("*").eq("barn_id", barnId);
   barnMembers = data || [];
   const mine = barnMembers.find(x => x.user_id === me.id);
-  canWrite = !mine || mine.role !== "Viewer";
+  canWrite = !mine || (mine.role !== "Viewer" && mine.role !== "Pending");
   profiles = Object.fromEntries(barnMembers.map(x => [x.user_id, {name:x.display_name || x.email || "Team member"}]));
 }
 const cloudUser = { async profiles(){ return profiles; } };
@@ -4009,16 +4038,24 @@ const cloudAssets = {
     const path = `${barnId}/${uid()}.${ext}`;
     const {error} = await sb.storage.from("media").upload(path, b, {contentType:type, upsert:false});
     if (error) throw {code: /size/i.test(error.message || "") ? "too_large" : /mime|type/i.test(error.message || "") ? "unsupported_type" : "upstream_error"};
-    return {id:path, url:CLOUD_MEDIA + path, sizeBytes:b.size, contentType:type};
+    try { LURL[path] = URL.createObjectURL(b); SIGNED[path] = Infinity; } catch(_){}   // show it at once from the copy on this device
+    return {id:path, url:LURL[path] || "", sizeBytes:b.size, contentType:type};
   },
-  async delete(id){ try { await sb.storage.from("media").remove([id]); } catch(_){} return {deleted:true}; }
+  async delete(id){ try { await sb.storage.from("media").remove([id]); } catch(_){} delete LURL[id]; delete SIGNED[id]; return {deleted:true}; }
 };
+// The caller's barns. Requests still waiting for an owner's approval are kept apart: they open nothing.
+async function loadMyBarns(){
+  let rows; const r = await sb.rpc("my_barns");
+  if (!r.error) rows = (r.data || []).map(x => ({id:x.barn_id, role:x.role, want:x.requested_role, name:x.name || "Barn", code:x.join_code || ""}));
+  else { const {data, error} = await sb.from("barn_members").select("barn_id,role,barns(name,join_code)").eq("user_id", me.id); if (error) throw error;   // database not yet upgraded
+    rows = (data || []).map(x => ({id:x.barn_id, role:x.role, name:x.barns ? x.barns.name : "Barn", code:x.barns ? x.barns.join_code : ""})); }
+  pendingBarns = rows.filter(b => b.role === "Pending"); return rows.filter(b => b.role !== "Pending");
+}
+const codeFmt = c => c && c.length === 10 ? c.slice(0, 5) + "-" + c.slice(5) : (c || "");
 async function enterCloud(u){
   const meta = u.user_metadata || {};
   me = {id:u.id, name: meta.contact || (u.email || "").split("@")[0], email:u.email};
-  const {data: mem, error} = await sb.from("barn_members").select("barn_id,role,barns(name,join_code)").eq("user_id", u.id);
-  if (error) throw error;
-  myBarns = (mem || []).map(x => ({id:x.barn_id, role:x.role, name:x.barns ? x.barns.name : "Barn", code:x.barns ? x.barns.join_code : ""}));
+  myBarns = await loadMyBarns();
   let fresh = false;
   if (!myBarns.length){
     const {data: bid, error: e2} = await sb.rpc("create_barn", {barn_name: meta.ranch || ((meta.contact || "My") + "'s barn")}); if (e2) throw e2;
@@ -4028,7 +4065,7 @@ async function enterCloud(u){
   let pref = null; try { pref = localStorage.getItem("marebook-barn"); } catch(_){}
   barnId = (myBarns.find(b => b.id === pref) || myBarns[0]).id;
   cloud = true; db = null; local = false; user = cloudUser; assets = cloudAssets; downloads = null;
-  CLOUD_MEDIA = CFG.supabaseUrl.replace(/\/$/, "") + "/storage/v1/object/public/media/";
+  CLOUD_MEDIA = "private";
   for (const c of COLLS) S[c] = {};
   qLoad(); const cached = cacheLoad(); if (cached){ ready = true; render(); }
   await loadMembers(); await loadBarnData();
@@ -4130,7 +4167,7 @@ async function importBackupFile(file){
 }
 async function leaveCloud(){
   try { if (rtChan) sb.removeChannel(rtChan); } catch(_){}
-  cloud = false; barnId = null; myBarns = []; barnMembers = []; adminRows = null; queue = [];
+  cloud = false; barnId = null; myBarns = []; pendingBarns = []; barnMembers = []; for (const k of Object.keys(SIGNED)){ delete SIGNED[k]; delete LURL[k]; } adminRows = null; queue = [];
   for (const c of COLLS) S[c] = {}; ready = true; canWrite = true; me = {id:null};
   try { await loadListingsAnon(); } catch(_){}
 }
@@ -4178,24 +4215,42 @@ function barnSection(){
   return `<section class="sec"><div class="card"><div class="card-h"><h2>Your barn</h2><span class="sp" style="flex:1"></span><span class="pill in-foal">${esc(b.role || "")}</span></div>
     <div class="pf-fields" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">
       ${fld("Barn name", owner ? `<input id="barnName" value="${esc(b.name || "")}">` : `<div class="ro">${esc(b.name || "")}</div>`)}
-      ${fld("Team join code", `<div class="ro big mono" style="letter-spacing:.12em;user-select:all">${esc(b.code || "—")}</div>`)}
+      ${fld("Team join code", `<div class="row"><div class="ro big mono" style="letter-spacing:.1em;user-select:all;flex:1">${esc(codeFmt(b.code) || "—")}</div>${owner ? `<button class="btn sm" data-act="reset-code">New code</button>` : ""}</div>`)}
       ${myBarns.length > 1 ? fld("Switch barn", `<select id="barnSwitch">${myBarns.map(x => `<option value="${x.id}" ${x.id===barnId?"selected":""}>${esc(x.name)} · ${esc(x.role)}</option>`).join("")}</select>`) : ""}
-      ${fld("Join another barn", `<div class="row"><input id="joinCode" maxlength="6" placeholder="6-letter code" style="text-transform:uppercase"><select id="joinAs" aria-label="Join as"><option>Staff</option><option>Vet</option><option>Trainer</option></select><button class="btn sm" data-act="join-barn">Join</button></div>`)}
+      ${fld("Join another barn", `<div class="row"><input id="joinCode" maxlength="12" placeholder="Barn code" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase"><select id="joinAs" aria-label="Join as"><option>Staff</option><option>Vet</option><option>Trainer</option></select><button class="btn sm" data-act="join-barn">Join</button></div>`)}
     </div>
-    <p class="hint" style="margin:10px 0 0">Share the join code with your barn manager, hands, vet or trainer. They create a Marebook account, enter the code here (vets pick Join as Vet), and see this barn. Vets see records, exams and documents but not costs. Set what each person can do on the Team page; Viewers can look but not change anything.</p></div></section>`;
+    ${pendingBarns.length ? `<div class="list" style="margin-top:12px">${pendingBarns.map(x => `<div class="person"><span class="n">${esc(x.name)}<br><span class="muted" style="font-size:13px;font-weight:500">Waiting for the owner to approve you${x.want ? " as " + esc(x.want) : ""}</span></span><button class="btn sm" data-act="cancel-join" data-id="${esc(x.id)}">Cancel</button></div>`).join("")}</div>` : ""}
+    <p class="hint" style="margin:10px 0 0">Share the join code with your barn manager, hands, vet or trainer. They create a Marebook account and enter the code here (vets pick Join as Vet). Nobody sees the barn until its owner approves them on the Team page. Vets see records, exams and documents but not costs; Viewers can look but not change anything. If a code gets out, the owner can set a new one.</p></div></section>`;
 }
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-theme-pick]"); if (!b) return;
   applyTheme(b.dataset.themePick); b.parentElement.querySelectorAll("[data-theme-pick]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
 });
 document.addEventListener("click", async ev => {
+  const ap = ev.target.closest("[data-approve],[data-decline]"); if (!ap || !cloud) return;
+  if (ap.dataset.approve){ const sel = document.getElementById("ap-" + ap.dataset.approve), role = (sel && sel.value) || "Staff";
+    const {error} = await sb.rpc("set_member_role", {b:barnId, member:ap.dataset.approve, new_role:role}); if (error){ toast(error.message || "Couldn't approve"); return; }
+    await loadMembers(); render(); toast("Approved as " + role); }
+  else { const {error} = await sb.from("barn_members").delete().eq("barn_id", barnId).eq("user_id", ap.dataset.decline); if (error){ toast("Couldn't decline"); return; }
+    await loadMembers(); render(); toast("Request declined"); }
+});
+document.addEventListener("click", async ev => {
   const el = ev.target.closest("[data-act]"); if (!el || !cloud) return;
   if (el.dataset.act === "join-barn"){
-    const code = ($("#joinCode").value || "").trim(); if (code.length < 6){ toast("Enter the 6-letter code"); return; }
+    const code = ($("#joinCode").value || "").replace(/[^a-z0-9]/gi, ""); if (code.length < 6){ toast("Enter the barn's code"); return; }
     const {data, error} = await sb.rpc("join_barn", {code, as_role: ($("#joinAs") || {}).value || "Staff"}); if (error){ toast(error.message || "Couldn't join"); return; }
-    const {data: mem} = await sb.from("barn_members").select("barn_id,role,barns(name,join_code)").eq("user_id", me.id);
-    myBarns = (mem || []).map(x => ({id:x.barn_id, role:x.role, name:x.barns ? x.barns.name : "Barn", code:x.barns ? x.barns.join_code : ""}));
-    await switchBarn(data);
+    if (!data){ toast("No barn has that code. Check it and try again."); return; }
+    myBarns = await loadMyBarns();
+    if (myBarns.some(b => b.id === data)) await switchBarn(data);
+    else { render(); toast("Request sent. The barn's owner approves new members."); }
+  }
+  if (el.dataset.act === "reset-code"){
+    const {data, error} = await sb.rpc("reset_join_code", {b: barnId}); if (error){ toast(error.message || "Couldn't reset the code"); return; }
+    const b = myBarns.find(x => x.id === barnId); if (b) b.code = data; render(); toast("New code set. The old one no longer works.");
+  }
+  if (el.dataset.act === "cancel-join"){
+    const {error} = await sb.from("barn_members").delete().eq("barn_id", el.dataset.id).eq("user_id", me.id); if (error){ toast("Couldn't cancel"); return; }
+    pendingBarns = pendingBarns.filter(b => b.id !== el.dataset.id); render(); toast("Request cancelled");
   }
 });
 document.addEventListener("change", async ev => {
@@ -4521,7 +4576,7 @@ render();
   }
   if (!c && CLOUD_ON){
     sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {auth:{storage:authStore, persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:"pkce"}});
-    CLOUD_MEDIA = CFG.supabaseUrl.replace(/\/$/, "") + "/storage/v1/object/public/media/";
+    CLOUD_MEDIA = "private";
     local = false; downloads = null;
     const fromLink = /[?&]code=/.test(location.search);
     if (!location.hash && !fromLink) ui.view = "landing";
